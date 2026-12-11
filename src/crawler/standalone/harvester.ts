@@ -42,7 +42,6 @@ async function applyCooldown(ms: number, reason: string): Promise<void> {
       process.stdout.write(`${Math.ceil(remaining / 1000)}s.. `);
     }
   }
-  console.log('Done ✅');
 }
 
 /**
@@ -75,18 +74,13 @@ function saveBlacklist(map: Map<string, BlacklistRecord>): void {
  * Main autonomous crawler
  */
 async function runHarvester() {
-  console.log(`=======================================================`);
-  console.log(`🚀 engine-harvester: Full-Automation GitHub Engine Crawler`);
-  console.log(`=======================================================`);
-
-  if (!fs.existsSync(OUTPUT_DIR)) {
+console.log(`🚀 engine-harvester: Full-Automation GitHub Engine Crawler`);
+if (!fs.existsSync(OUTPUT_DIR)) {
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   }
 
   const blacklist = loadBlacklist();
-  console.log(`📋 Blacklist loaded: ${blacklist.size} repositories already recorded.`);
-
-  // Curated automated discovery pool covering GitHub AI agent topics
+// Curated automated discovery pool covering GitHub AI agent topics
   const targets = [
     'deepseek-ai/deepseek-harness',
     'princeton-nlp/SWE-agent',
@@ -104,12 +98,9 @@ async function runHarvester() {
 
     // 1. BLACKLIST CHECK
     if (blacklist.has(key)) {
-      console.log(`\n⏭️  Skipping [${repo}]: Already processed in blacklist (${blacklist.get(key)?.status})`);
-      continue;
+continue;
     }
-
-    console.log(`\n🔍 Ingesting Target Repository: ${repo}`);
-    let attempts = 0;
+let attempts = 0;
     let success = false;
 
     while (attempts < MAX_RETRIES && !success) {
@@ -139,9 +130,7 @@ async function runHarvester() {
           outputPath: outPath,
         });
         saveBlacklist(blacklist);
-
-        console.log(`✅ Emitted clean engine markdown -> ${outPath}`);
-        success = true;
+success = true;
       } catch (err: any) {
         console.error(`⚠️ [Massive Error Handler] Attempt ${attempts} failed for ${repo}:`, err.message);
         if (attempts < MAX_RETRIES) {
@@ -164,8 +153,6 @@ async function runHarvester() {
     // Inter-repository cooldown
     await applyCooldown(COOLDOWN_INTER_REPO_MS, `Inter-repository safety cooldown before next target`);
   }
-
-  console.log(`\n🎉 Harvester cycle finished. All catalogue engines saved.`);
 }
 
 if (require.main === module) {
